@@ -6,7 +6,6 @@ const inputJogoId = document.getElementById("jogo-id");
 const inputTitulo = document.getElementById("jogo-titulo");
 const inputFaixa = document.getElementById("jogo-faixa");
 const inputDescricao = document.getElementById("jogo-descricao");
-const inputRota = document.getElementById("jogo-rota");
 const adminFeedback = document.getElementById("admin-feedback");
 const btnCancelarEdicao = document.getElementById("btn-cancelar-edicao");
 const tabelaJogosAdmin = document.getElementById("tabela-jogos-admin");
@@ -90,7 +89,6 @@ window.prepararEdicao = function(id) {
     inputTitulo.value = jogo.titulo;
     inputFaixa.value = jogo.faixaEtariaRecomendada;
     inputDescricao.value = jogo.descricao;
-    inputRota.value = jogo.rota;
     btnCancelarEdicao.classList.remove("oculto");
 };
 
@@ -119,8 +117,7 @@ formJogo.addEventListener("submit", async (event) => {
     const payload = {
         titulo: inputTitulo.value,
         faixaEtariaRecomendada: inputFaixa.value,
-        descricao: inputDescricao.value,
-        rota: inputRota.value
+        descricao: inputDescricao.value
     };
 
     const idEdicao = inputJogoId.value;
@@ -146,8 +143,7 @@ formJogo.addEventListener("submit", async (event) => {
 
 btnCancelarEdicao.addEventListener("click", resetarFormulario);
 
-btnSairAdmin.addEventListener("click", async () => {
-    await fetch("/api/logout", { method: "POST" });
+btnSairAdmin.addEventListener("click", () => {
     window.location.href = "/";
 });
 

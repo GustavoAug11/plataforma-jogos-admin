@@ -16,8 +16,7 @@
                     <span id="prof-info" class="badge-turma">Perfil Professor</span>
                 </div>
                 <div class="acoes-topo">
-                    <a href="/" class="btn-secundario">Visão do Aluno</a>
-                    <button id="btn-sair-admin" class="btn-secundario">Sair</button>
+                    <button id="btn-sair-admin" class="btn-secundario" type="button">Voltar ao painel do professor</button>
                 </div>
             </header>
 
@@ -27,7 +26,7 @@
 
                 <div class="input-group">
                     <label for="jogo-titulo">Título do Jogo</label>
-                    <input type="text" id="jogo-titulo" placeholder="Ex: Dedução Numérica" required>
+                    <input type="text" id="jogo-titulo" placeholder="Ex: Caça ao Número Secreto" required>
                 </div>
 
                 <div class="input-group">
@@ -41,8 +40,9 @@
                 </div>
 
                 <div class="input-group full-width">
-                    <label for="jogo-rota">Rota Local do Jogo</label>
-                    <input type="text" id="jogo-rota" placeholder="Ex: /jogos/deducao-numerica" required>
+                    <label for="tipo-jogo">Mecânica do jogo</label>
+                    <input type="text" id="tipo-jogo" value="Caça ao Número Secreto" readonly>
+                    <small class="ajuda-tipo-jogo">Todos os jogos cadastrados usam esta mecânica e abrem o mesmo jogo.</small>
                 </div>
 
                 <div id="admin-feedback" class="alerta-erro oculto full-width"></div>

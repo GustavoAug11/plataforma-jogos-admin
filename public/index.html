@@ -3,65 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal de Jogos Educativos - Acesso Escolar</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Caça ao Número Secreto</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/auth.js" defer></script>
 </head>
-<body>
-
-    <main class="container">
-        <section id="tela-login" class="card">
-            <header class="card-header">
-                <h1>Portal de Jogos da Escola</h1>
-                <p>Entre com sua matrícula (aluno) ou login institucional (professor)</p>
-            </header>
-
-            <form id="form-login" novalidate>
-                <div class="input-group">
-                    <label for="identificador">Matrícula ou Login Institucional</label>
-                    <input 
-                        type="text" 
-                        id="identificador" 
-                        placeholder="Ex: 20260201 ou PROF1001" 
-                        autocomplete="off" 
-                        required
-                    >
+<body class="pagina-plataforma">
+    <main class="portal">
+        <section id="tela-login" class="tela-login" aria-labelledby="titulo-login">
+            <div class="login-ilustracao">
+                <a class="marca-plataforma marca-clara" href="/" aria-label="Caça ao Número Secreto, início">
+                    <span class="marca-icone">CN</span>
+                    <span>Caça ao Número Secreto</span>
+                </a>
+                <div class="ilustracao-livros" aria-hidden="true">
+                    <span class="livro livro-azul"></span>
+                    <span class="livro livro-verde"></span>
+                    <span class="livro livro-roxo"></span>
+                    <span class="estrela-login estrela-login-um">✦</span>
+                    <span class="estrela-login estrela-login-dois">✧</span>
+                    <span class="lapis-login">✎</span>
+                    <span class="orbita-login"></span>
                 </div>
-
-                <div class="input-group">
-                    <label for="senha">PIN ou Senha</label>
-                    <input 
-                        type="password" 
-                        id="senha" 
-                        placeholder="••••" 
-                        required
-                    >
+                <div class="mensagem-ilustracao">
+                    <span class="etiqueta-login">UM DESAFIO DE CADA VEZ</span>
+                    <h2>Pense, descubra e comemore!</h2>
+                    <p>Use a lógica e as dicas para encontrar o número secreto.</p>
                 </div>
+                <span class="nota-login">Sua próxima descoberta começa aqui ✨</span>
+            </div>
 
-                <div id="mensagem-erro" class="alerta-erro oculto" role="alert"></div>
+            <div class="login-conteudo">
+                <div class="login-conteudo-interno">
+                    <a class="marca-plataforma marca-compacta" href="/" aria-label="Caça ao Número Secreto, início">
+                        <span class="marca-icone">CN</span>
+                        <span>Caça ao Número Secreto</span>
+                    </a>
+                    <span class="etiqueta-login">CAÇA AO NÚMERO SECRETO</span>
+                    <h1 id="titulo-login">Que bom ter você de volta!</h1>
+                    <p class="texto-login">Entre para continuar o desafio e descobrir o número secreto.</p>
 
-                <button type="submit" class="btn-primario">Entrar</button>
-            </form>
+                    <form id="form-login" class="form-login">
+                        <div class="campo-login">
+                            <label for="identificador">Matrícula ou identificação</label>
+                            <div class="entrada-com-icone">
+                                <span aria-hidden="true">◎</span>
+                                <input type="text" id="identificador" autocomplete="username" placeholder="Digite sua matrícula" required>
+                            </div>
+                        </div>
+                        <div class="campo-login">
+                            <label for="senha">Senha</label>
+                            <div class="entrada-com-icone">
+                                <span aria-hidden="true">▣</span>
+                                <input type="password" id="senha" autocomplete="current-password" placeholder="Digite sua senha" required>
+                                <button id="alternar-senha" class="botao-ver-senha" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+                            </div>
+                        </div>
+                        <p id="mensagem-erro" class="mensagem-login oculto" role="alert"></p>
+                        <button id="botao-entrar" type="submit" class="botao-entrar">
+                            <span>Entrar na plataforma</span><span aria-hidden="true">→</span>
+                        </button>
+                    </form>
+
+                    <p class="ajuda-login">Use os dados de acesso fornecidos pela sua escola.</p>
+                    <p id="estado-login" class="estado-login" role="status" aria-live="polite"></p>
+                </div>
+            </div>
         </section>
 
-        <section id="tela-painel" class="card oculto">
-            <header class="painel-header">
-                <div>
-                    <h2 id="usuario-nome">Olá!</h2>
-                    <span id="usuario-info" class="badge-turma">Perfil</span>
-                </div>
-                <div class="acoes-topo">
-                    <a id="link-admin" href="/admin.html" class="btn-admin oculto">Gerenciar Catálogo</a>
-                    <button id="btn-sair" class="btn-secundario">Sair</button>
+        <section id="tela-painel" class="tela-inicial oculto" aria-labelledby="titulo-boas-vindas">
+            <header class="cabecalho-plataforma">
+                <a class="marca-plataforma" href="/" aria-label="Caça ao Número Secreto, início">
+                <span class="marca-icone">CN</span>
+                <span>Caça ao Número Secreto</span>
+                </a>
+                <nav id="nav-aluno" class="navegacao-plataforma" aria-label="Navegação principal">
+                    <a href="#inicio" class="item-navegacao ativo">Início</a>
+                    <a href="#atividades" class="item-navegacao">Jogo</a>
+                </nav>
+                <nav id="nav-professor" class="navegacao-plataforma oculto" aria-label="Navegação do professor">
+                    <a href="#visao-admin" class="item-navegacao ativo">Visão geral</a>
+                    <a href="/admin.html" class="item-navegacao">Catálogo de jogos</a>
+                </nav>
+                <div class="acoes-usuario">
+                    <span id="usuario-inicial" class="avatar-usuario" aria-hidden="true">A</span>
+                    <button id="btn-sair" class="botao-sair" type="button">Sair</button>
                 </div>
             </header>
 
-            <div class="conteudo-painel">
-                <h3>Jogos Disponíveis para a Turma</h3>
-                <div id="lista-jogos-aluno" class="lista-jogos"></div>
+            <div class="conteudo-inicial">
+                <section id="visao-admin" class="painel-professor oculto" aria-labelledby="titulo-admin-professor">
+                    <div class="cabecalho-admin-professor">
+                        <div class="texto-admin-professor">
+                            <span class="etiqueta-admin">CENTRAL DO PROFESSOR</span>
+                            <h1 id="titulo-admin-professor">Administração da plataforma</h1>
+                            <p id="info-admin-professor">Gerencie os jogos e acompanhe a atividade dos alunos em um só lugar.</p>
+                            <a class="botao-admin-principal" href="/admin.html">
+                                Abrir administração do catálogo <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                        <div class="ilustracao-admin" aria-hidden="true">
+                            <span class="engrenagem-admin">⚙</span>
+                            <span class="escudo-admin">✓</span>
+                            <span class="brilho-admin">✦</span>
+                        </div>
+                    </div>
+
+                    <div class="titulo-resumo-admin">
+                        <div>
+                            <span class="etiqueta-admin">VISÃO GERAL</span>
+                            <h2>Resumo dos jogos</h2>
+                        </div>
+                        <a class="link-admin-secundario" href="/admin.html">Gerenciar catálogo <span aria-hidden="true">→</span></a>
+                    </div>
+                    <div class="resumo-admin">
+                        <article class="cartao-resumo-admin">
+                            <span class="icone-resumo-admin total" aria-hidden="true">▤</span>
+                            <div><span>Jogos cadastrados</span><strong id="total-jogos-admin">—</strong></div>
+                        </article>
+                        <article class="cartao-resumo-admin">
+                            <span class="icone-resumo-admin ativos" aria-hidden="true">✓</span>
+                            <div><span>Jogos ativos</span><strong id="jogos-ativos-admin">—</strong></div>
+                        </article>
+                        <article class="cartao-resumo-admin">
+                            <span class="icone-resumo-admin pontuacoes" aria-hidden="true">★</span>
+                            <div><span>Pontuações registradas</span><strong id="total-pontuacoes-admin">—</strong></div>
+                        </article>
+                    </div>
+
+                    <p id="mensagem-admin" class="mensagem-admin oculto" role="status" aria-live="polite"></p>
+
+                    <section class="secao-jogos-teste" aria-labelledby="titulo-jogos-teste">
+                        <div class="titulo-resumo-admin">
+                            <div>
+                                <span class="etiqueta-admin">CATÁLOGO DA PLATAFORMA</span>
+                                <h2 id="titulo-jogos-teste">Jogos para testar</h2>
+                            </div>
+                            <span id="quantidade-jogos-professor" class="quantidade-jogos-professor"></span>
+                        </div>
+                        <div id="lista-jogos-professor" class="grade-jogos-professor" aria-live="polite"></div>
+                        <p id="mensagem-jogos-professor" class="mensagem-jogos-professor oculto" role="status"></p>
+                    </section>
+
+                    <div class="atalho-admin">
+                        <div class="icone-atalho-admin" aria-hidden="true">✎</div>
+                        <div>
+                            <span class="etiqueta-admin">FERRAMENTAS DO PROFESSOR</span>
+                            <h2>Catálogo de jogos</h2>
+                            <p>Cadastre novos jogos, edite as informações e altere quais ficam disponíveis para os alunos.</p>
+                        </div>
+                        <a class="botao-atalho-admin" href="/admin.html">Administrar jogos <span aria-hidden="true">→</span></a>
+                    </div>
+                </section>
+
+                <section id="inicio" class="boas-vindas boas-vindas-aluno">
+                    <div class="boas-vindas-texto">
+                        <span class="etiqueta-login">CAÇA AO NÚMERO SECRETO</span>
+                        <h1 id="titulo-boas-vindas">Olá! <span class="emoji-ola" aria-hidden="true">👋</span></h1>
+                        <p id="usuario-info" class="info-usuario"></p>
+                        <p class="texto-boas-vindas">Use as dicas, pense com estratégia e descubra o número secreto. Pronto para jogar?</p>
+                        <a class="botao-explorar" href="#atividades">Encontrar um jogo <span aria-hidden="true">→</span></a>
+                    </div>
+                    <div class="boas-vindas-ilustracao" aria-hidden="true">
+                        <span class="sol-ilustracao">✦</span>
+                        <div class="cartao-ilustracao">
+                            <span class="livro-ilustracao">▤</span>
+                            <span class="brilho-ilustracao">✧</span>
+                            <span class="lapis-ilustracao">✎</span>
+                        </div>
+                        <span class="bolha-ilustracao">Vamos nessa!</span>
+                    </div>
+                </section>
+
+                <section id="atividades" class="secao-plataforma secao-atividades atividades-aluno">
+                    <div class="titulo-secao">
+                        <div>
+                            <span class="etiqueta-login">PRONTO PARA O DESAFIO?</span>
+                            <h2>O jogo</h2>
+                        </div>
+                        <span class="texto-secao">Descubra o número com as dicas</span>
+                    </div>
+                    <div id="destaque-recomendado" class="destaque-recomendado">
+                        <div class="icone-recomendado" aria-hidden="true">✦</div>
+                        <div>
+                            <span class="etiqueta-cartao">JOGO RECOMENDADO</span>
+                            <h3 id="titulo-recomendado">Seu desafio está esperando</h3>
+                            <p id="descricao-recomendado">Use as dicas para descobrir o número secreto.</p>
+                        </div>
+                        <a id="link-recomendado" class="botao-recomendado" href="#lista-jogos-aluno">Jogar agora <span aria-hidden="true">→</span></a>
+                    </div>
+                    <div id="lista-jogos-aluno" class="lista-jogos" aria-live="polite"></div>
+                    <p id="mensagem-jogos" class="mensagem-jogos oculto" role="status"></p>
+                </section>
+
+                <footer class="rodape-plataforma">
+                    <span class="marca-icone">CN</span>
+                    <span>Caça ao Número Secreto · Pense, descubra e comemore!</span>
+                </footer>
             </div>
         </section>
     </main>
-
-    <script src="auth.js"></script>
 </body>
 </html>

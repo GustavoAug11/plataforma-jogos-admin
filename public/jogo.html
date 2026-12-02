@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>Dedução Numérica</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/jogo.js" defer></script>
+</head>
+<body>
+  <div class="fundo-decorativo" aria-hidden="true">
+    <span class="forma forma-um">7</span>
+    <span class="forma forma-dois">×</span>
+    <span class="forma forma-tres">?</span>
+  </div>
+
+  <main class="conteiner-jogo">
+    <nav class="barra-superior" aria-label="Navegação do jogo">
+      <a class="link-voltar" href="/">← Voltar à sala</a>
+      <span class="marca-jogo"><span>DN</span> Dedução Numérica</span>
+    </nav>
+
+    <section id="configuracao" class="painel-configuracao">
+      <div class="apresentacao-jogo">
+        <div class="apresentacao-texto">
+          <span class="etiqueta">DESAFIO DE RACIOCÍNIO</span>
+          <h1>Descubra o <span>número secreto</span></h1>
+          <p>Use lógica e estratégia. A cada palpite, o jogo indicará se o número secreto é maior ou menor.</p>
+        </div>
+        <div class="ilustracao-matematica" aria-label="Ilustração de desafio matemático">
+          <div class="circulo-cerebro">?</div>
+          <span class="numero numero-um">12</span>
+          <span class="numero numero-dois">25</span>
+          <span class="numero numero-tres">42</span>
+          <span class="sinal sinal-mais">+</span>
+          <span class="sinal sinal-menos">−</span>
+        </div>
+      </div>
+
+      <div class="titulo-dificuldade">
+        <div>
+          <span class="passo">1</span>
+          <h2>Escolha o desafio</h2>
+        </div>
+        <p>Começa com 1.000 pontos</p>
+      </div>
+
+      <select id="dificuldade" class="selecionador-acessivel" aria-label="Dificuldade da partida">
+        <option value="facil">Fácil</option>
+        <option value="medio">Médio</option>
+        <option value="dificil">Difícil</option>
+      </select>
+
+      <div class="cartoes-dificuldade" role="radiogroup" aria-label="Escolha a dificuldade">
+        <button class="cartao-dificuldade facil selecionado" type="button" role="radio" aria-checked="true" data-dificuldade="facil">
+          <span class="icone-dificuldade">★</span>
+          <span class="nivel">FÁCIL</span>
+          <strong>1 a 20</strong>
+          <small>Ideal para aquecer</small>
+        </button>
+        <button class="cartao-dificuldade medio" type="button" role="radio" aria-checked="false" data-dificuldade="medio">
+          <span class="icone-dificuldade">◆</span>
+          <span class="nivel">MÉDIO</span>
+          <strong>1 a 100</strong>
+          <small>Use sua estratégia</small>
+        </button>
+        <button class="cartao-dificuldade dificil" type="button" role="radio" aria-checked="false" data-dificuldade="dificil">
+          <span class="icone-dificuldade">♛</span>
+          <span class="nivel">DIFÍCIL</span>
+          <strong>1 a 500</strong>
+          <small>Para grandes pensadores</small>
+        </button>
+      </div>
+
+      <button id="botao-iniciar" class="botao-principal" type="button">
+        <span>Começar partida</span>
+        <span aria-hidden="true">→</span>
+      </button>
+      <p id="mensagem-erro-geral" class="mensagem-erro-geral oculto" role="alert"></p>
+    </section>
+
+    <section id="partida" class="painel-partida oculto">
+      <div class="cabecalho-partida">
+        <div>
+          <span class="etiqueta">PARTIDA EM ANDAMENTO</span>
+          <h1>Encontre o número secreto</h1>
+        </div>
+        <span id="distintivo-dificuldade" class="distintivo-dificuldade">Fácil</span>
+      </div>
+
+      <div class="indicadores">
+        <article class="indicador intervalo">
+          <span class="icone-indicador">↔</span>
+          <div><span class="rotulo-indicador">Intervalo</span><strong id="intervalo">1 a 20</strong></div>
+        </article>
+        <article class="indicador">
+          <span class="icone-indicador">◎</span>
+          <div><span class="rotulo-indicador">Tentativas</span><strong id="quantidade-tentativas">0</strong></div>
+        </article>
+        <article class="indicador pontuacao">
+          <span class="icone-indicador">★</span>
+          <div><span class="rotulo-indicador">Pontuação</span><strong id="pontuacao-atual">1.000</strong></div>
+        </article>
+      </div>
+
+      <div class="area-palpite">
+        <form id="formulario-palpite" class="formulario-palpite">
+          <label for="palpite">Digite seu palpite</label>
+          <div class="linha-palpite">
+            <input id="palpite" type="number" inputmode="numeric" placeholder="Ex: 10" required>
+            <button class="botao-enviar" type="submit">Enviar palpite <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <div id="mensagem-orientacao" class="mensagem-orientacao informacao" role="status" aria-live="polite">
+          <span class="icone-orientacao">💡</span>
+          <span>Faça seu primeiro palpite para começar!</span>
+        </div>
+      </div>
+
+      <div class="cabecalho-historico">
+        <h2>Seu percurso</h2>
+        <span id="quantidade-historico">0 palpites</span>
+      </div>
+      <ol id="historico" class="lista-historico">
+        <li class="historico-vazio"><span>•</span> Suas tentativas aparecerão aqui.</li>
+      </ol>
+    </section>
+
+    <section id="resultado" class="painel-resultado oculto" aria-live="polite">
+      <div id="celebracao" class="celebracao" aria-hidden="true"></div>
+      <div class="trofeu">
+        <span class="estrela estrela-esquerda">★</span>
+        <span class="trofeu-icone">🏆</span>
+        <span class="estrela estrela-direita">★</span>
+      </div>
+      <span class="etiqueta">DESAFIO CONCLUÍDO</span>
+      <h1>Você acertou!</h1>
+      <p id="mensagem-resultado">Você descobriu o número secreto.</p>
+      <div class="resultado-cartoes">
+        <article>
+          <span class="resultado-icone">◎</span>
+          <small>Tentativas</small>
+          <strong id="resultado-tentativas">0</strong>
+        </article>
+        <article class="resultado-pontuacao">
+          <span class="resultado-icone">★</span>
+          <small>Pontuação</small>
+          <strong id="pontuacao-final">1.000 pontos</strong>
+        </article>
+      </div>
+      <button id="botao-jogar-novamente" class="botao-principal" type="button">
+        <span>Jogar novamente</span>
+        <span aria-hidden="true">↻</span>
+      </button>
+    </section>
+  </main>
+</body>
+</html>

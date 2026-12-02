@@ -39,22 +39,16 @@ const USUARIOS = [
     }
 ];
 
+const ROTA_JOGO_NUMERO_SECRETO = "/jogos/deducao-numerica";
+
 let catalogoJogos = [
     {
         id: 1,
         titulo: "Dedução Numérica",
         descricao: "Descubra o número secreto usando a lógica e busca binária.",
         faixaEtariaRecomendada: "7 a 13 anos (2º ao 7º ano)",
-        rota: "/jogos/deducao-numerica",
+        rota: ROTA_JOGO_NUMERO_SECRETO,
         ativo: true
-    },
-    {
-        id: 2,
-        titulo: "Desafio das Frações",
-        descricao: "Associe frações equivalentes contra o relógio.",
-        faixaEtariaRecomendada: "9 a 12 anos (4º ao 6º ano)",
-        rota: "/jogos/fracoes",
-        ativo: false
     }
 ];
 
@@ -108,9 +102,162 @@ function exigirProfessor(req, res, next) {
 }
 
 app.use(autenticarSessao);
+const partidasDeducao = new Map();
+const pontuacoesDeducao = [];
 
+const CONFIGURACOES_DEDUCAO = {
+  facil:   { minimo: 1, maximo: 20, penalidade: 100 },
+  medio:   { minimo: 1, maximo: 100, penalidade: 60 },
+  dificil: { minimo: 1, maximo: 500, penalidade: 40 }
+};
+
+function exigirUsuarioDoJogo(req, res, next) {
+  if (!req.usuario) {
+    return res.status(401).json({ erro: "Faça login para jogar." });
+  }
+
+  if (!["ALUNO", "PROFESSOR", "ADMIN"].includes(req.usuario.perfil)) {
+    return res.status(403).json({ erro: "Perfil sem permissão para jogar." });
+  }
+
+  next();
+}
+
+
+app.post("/api/jogos/deducao-numerica/iniciar", exigirUsuarioDoJogo, (req, res) => {
+  const dificuldade = String(req.body.dificuldade || "").toLowerCase();
+  const configuracao = CONFIGURACOES_DEDUCAO[dificuldade];
+
+  if (!configuracao) {
+    return res.status(400).json({ erro: "Escolha uma dificuldade válida." });
+  }
+
+  const identificadorSessao = extrairToken(req);
+  const numeroSecreto = crypto.randomInt(
+    configuracao.minimo,
+    configuracao.maximo + 1
+  );
+
+  partidasDeducao.set(identificadorSessao, {
+    numeroSecreto,
+    dificuldade,
+    minimo: configuracao.minimo,
+    maximo: configuracao.maximo,
+    penalidade: configuracao.penalidade,
+    tentativas: 0,
+    erros: 0,
+    pontuacaoAtual: 1000,
+    historico: [],
+    finalizada: false
+  });
+
+  res.json({
+    mensagem: "Partida iniciada.",
+    dificuldade,
+    intervalo: {
+      minimo: configuracao.minimo,
+      maximo: configuracao.maximo
+    },
+    pontuacaoInicial: 1000
+  });
+});
+
+
+app.post("/api/jogos/deducao-numerica/palpite", exigirUsuarioDoJogo, (req, res) => {
+  const identificadorSessao = extrairToken(req);
+  const partida = partidasDeducao.get(identificadorSessao);
+
+  if (!partida) {
+    return res.status(400).json({ erro: "Inicie uma partida antes de enviar palpites." });
+  }
+
+  if (partida.finalizada) {
+    return res.status(409).json({ erro: "Esta partida já foi encerrada. Inicie outra." });
+  }
+
+  const palpite = req.body.palpite;
+
+  if (!Number.isInteger(palpite)) {
+    return res.status(400).json({
+      erro: "Digite um número inteiro válido. Nenhum ponto foi descontado."
+    });
+  }
+
+  if (palpite < partida.minimo || palpite > partida.maximo) {
+    return res.status(400).json({
+      erro: `O palpite deve estar entre ${partida.minimo} e ${partida.maximo}. Nenhum ponto foi descontado.`
+    });
+  }
+
+  partida.tentativas += 1;
+  let resultado;
+
+  if (palpite === partida.numeroSecreto) {
+    resultado = "acertou";
+    partida.finalizada = true;
+    partida.pontuacaoAtual = Math.max(
+      100,
+      1000 - partida.erros * partida.penalidade
+    );
+  } else {
+    resultado = palpite < partida.numeroSecreto ? "maior" : "menor";
+    partida.erros += 1;
+    partida.pontuacaoAtual = Math.max(
+      100,
+      1000 - partida.erros * partida.penalidade
+    );
+  }
+
+  partida.historico.push({
+    tentativa: partida.tentativas,
+    palpite,
+    resultado
+  });
+
+  let pontuacaoFinal = null;
+
+  if (partida.finalizada) {
+    pontuacaoFinal = partida.pontuacaoAtual;
+
+    pontuacoesDeducao.push({
+      identificadorAluno: req.usuario.id,
+      nomeAluno: req.usuario.nome,
+      turma: req.usuario.turma || null,
+      jogo: "Dedução Numérica",
+      dificuldade: partida.dificuldade,
+      tentativas: partida.tentativas,
+      pontuacao: pontuacaoFinal,
+      data: new Date().toISOString()
+    });
+  }
+
+  res.json({
+    estado: partida.finalizada ? "acertou" : "continuar",
+    dica: resultado === "acertou" ? null : resultado,
+    tentativas: partida.tentativas,
+    pontuacaoAtual: partida.pontuacaoAtual,
+    pontuacaoFinal,
+    historico: partida.historico
+  });
+});
+
+
+app.get("/api/jogos/deducao-numerica/pontuacoes", exigirUsuarioDoJogo, (req, res) => {
+  if (!["PROFESSOR", "ADMIN"].includes(req.usuario.perfil)) {
+    return res.status(403).json({ erro: "Apenas professores podem consultar as pontuações." });
+  }
+
+  res.json({ pontuacoes: pontuacoesDeducao });
+});
 app.get("/admin.html", exigirProfessor, (req, res) => {
     res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
+app.get("/jogos/deducao-numerica", (req, res) => {
+    if (!req.usuario) {
+        return res.redirect("/");
+    }
+    res.sendFile(path.join(__dirname, "public", "jogo.html"));
 });
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -172,9 +319,9 @@ app.get("/api/admin/jogos", exigirProfessor, (req, res) => {
 });
 
 app.post("/api/admin/jogos", exigirProfessor, (req, res) => {
-    const { titulo, descricao, faixaEtariaRecomendada, rota } = req.body;
+    const { titulo, descricao, faixaEtariaRecomendada } = req.body;
 
-    if (!titulo || !descricao || !faixaEtariaRecomendada || !rota) {
+    if (!titulo || !descricao || !faixaEtariaRecomendada) {
         return res.status(400).json({ erro: "Todos os campos do jogo são obrigatórios." });
     }
 
@@ -183,7 +330,7 @@ app.post("/api/admin/jogos", exigirProfessor, (req, res) => {
         titulo: titulo.trim(),
         descricao: descricao.trim(),
         faixaEtariaRecomendada: faixaEtariaRecomendada.trim(),
-        rota: rota.trim(),
+        rota: ROTA_JOGO_NUMERO_SECRETO,
         ativo: true
     };
 
@@ -199,12 +346,10 @@ app.put("/api/admin/jogos/:id", exigirProfessor, (req, res) => {
         return res.status(404).json({ erro: "Jogo não encontrado." });
     }
 
-    const { titulo, descricao, faixaEtariaRecomendada, rota } = req.body;
+    const { titulo, descricao, faixaEtariaRecomendada } = req.body;
     if (titulo) jogo.titulo = titulo.trim();
     if (descricao) jogo.descricao = descricao.trim();
     if (faixaEtariaRecomendada) jogo.faixaEtariaRecomendada = faixaEtariaRecomendada.trim();
-    if (rota) jogo.rota = rota.trim();
-
     res.json({ jogo });
 });
 
